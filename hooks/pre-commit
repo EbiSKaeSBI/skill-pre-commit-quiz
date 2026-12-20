@@ -1,0 +1,25 @@
+#!/bin/sh
+# pre-commit-quiz gate — срабатывает на любой `git commit` (терминал или агент).
+# Пропускает коммит только если .git/quiz-ok содержит sha1 текущего
+# staged-диффа + untracked-списка. Репо-локальные pre-commit (в т.ч. без
+# husky-репо, где локальный core.hooksPath перекрыл бы этот) исполняются
+# дальше по цепочке с сохранением кода выхода.
+
+diff_hash=$( { git diff --cached --binary; git ls-files --others --exclude-standard; } | sha1sum | cut -d' ' -f1 )
+git_dir=$(git rev-parse --absolute-git-dir) || exit 1
+marker="$git_dir/quiz-ok"
+
+if [ -f "$marker" ] && [ "$(cat "$marker" 2>/dev/null)" = "$diff_hash" ]; then
+	if [ -x "$git_dir/hooks/pre-commit" ]; then
+		exec "$git_dir/hooks/pre-commit" "$@"
+	fi
+	exit 0
+fi
+
+cat >&2 <<'EOF'
+✗ pre-commit-quiz: коммит заблокирован — допрос не пройден (маркер .git/quiz-ok не совпадает с текущим диффом).
+
+Пройди допрос (скилл pre-commit-quiz) или запиши маркер вручную:
+  { git diff --cached --binary; git ls-files --others --exclude-standard; } | sha1sum | cut -d' ' -f1 > "$(git rev-parse --absolute-git-dir)/quiz-ok"
+EOF
+exit 1
