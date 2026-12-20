@@ -29,6 +29,7 @@ Never shorten the question list on your own or postpone questions "until later".
    - whether the diff matches what the developer claims it does.
 6. Judge every answer. A gap, a contradiction with the code, or "I don't know" → a follow-up question or a proposal to fix the code. "It's obvious in the diff" is not an answer — push back.
 7. Keep going until the quiz is complete; collect proposed fixes as a list at the end. Do **not** run `git commit` until all questions are answered **and** the user explicitly says "коммить" (commit).
+8. Close the quiz with a brief wrap-up (3–6 lines): what you understood from the answers — why the change exists and how it works — and which risks remain (unhandled cases, accepted trade-offs). Never name a risk without explaining it.
 
 ## Before you commit
 
