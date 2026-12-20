@@ -40,5 +40,6 @@ Write the gate marker (immediately before `git commit`, after the quiz or a triv
 ```sh
 { git diff --cached --binary; git ls-files --others --exclude-standard; } | sha1sum | cut -d' ' -f1 > "$(git rev-parse --absolute-git-dir)/quiz-ok"
 ```
+On stock macOS use `shasum -a 1` instead of `sha1sum` (same output format, same hash).
 
 The hook recomputes this hash on commit; any staged or untracked change invalidates the marker and blocks the commit again.

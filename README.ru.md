@@ -69,6 +69,14 @@ cp SKILL.md ~/.agents/skills/pre-commit-quiz/SKILL.md   # omp; Claude: ~/.claude
 
 Аварийный выход, как в любом git-хоке: `git commit --no-verify`.
 
+## Поддержка ОС
+
+| ОС | Статус |
+|---|---|
+| Linux | работает из коробки (проверено) |
+| macOS | работает — хук делает фолбэк с `sha1sum` на `shasum -a 1` (в стоковой macOS нет `sha1sum`; хеш одинаковый) |
+| Windows | хук исполняется встроенным `sh` из Git for Windows (он есть у любого пользователя git); установку (`npx`/`curl`/`./install.sh`) запускать из Git Bash или WSL, не из cmd/PowerShell |
+
 ## Совместимость
 
 - **husky / локальный `core.hooksPath`**: репо-конфиг сильнее глобального — в таких репо этот хук просто не вызывается, ничего не ломается.

@@ -5,7 +5,12 @@
 # husky-репо, где локальный core.hooksPath перекрыл бы этот) исполняются
 # дальше по цепочке с сохранением кода выхода.
 
-diff_hash=$( { git diff --cached --binary; git ls-files --others --exclude-standard; } | sha1sum | cut -d' ' -f1 )
+if command -v sha1sum >/dev/null 2>&1; then
+	hashsum() { sha1sum; }
+else
+	hashsum() { shasum -a 1; }	# macOS: нет sha1sum в стоке, формат вывода совпадает
+fi
+diff_hash=$( { git diff --cached --binary; git ls-files --others --exclude-standard; } | hashsum | cut -d' ' -f1 )
 git_dir=$(git rev-parse --absolute-git-dir) || exit 1
 marker="$git_dir/quiz-ok"
 
@@ -21,5 +26,6 @@ cat >&2 <<'EOF'
 
 Пройди допрос (скилл pre-commit-quiz) или запиши маркер вручную:
   { git diff --cached --binary; git ls-files --others --exclude-standard; } | sha1sum | cut -d' ' -f1 > "$(git rev-parse --absolute-git-dir)/quiz-ok"
+  # macOS: замените sha1sum на shasum -a 1 (или используйте команду из скилла)
 EOF
 exit 1

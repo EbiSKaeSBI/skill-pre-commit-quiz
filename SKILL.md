@@ -47,5 +47,6 @@ Immediately before `git commit` (after the passed interview or a trivial skip) w
 ```sh
 { git diff --cached --binary; git ls-files --others --exclude-standard; } | sha1sum | cut -d' ' -f1 > "$(git rev-parse --absolute-git-dir)/quiz-ok"
 ```
+On stock macOS use `shasum -a 1` instead of `sha1sum` (same output format, same hash).
 
 Any change to the staged diff or the untracked list invalidates the marker — the hook blocks the commit again until the next interview.

@@ -69,6 +69,14 @@ No quiz physically happened, so the hook blocks. Escape hatch — write the mark
 
 Emergency bypass, as with any git hook: `git commit --no-verify`.
 
+## OS support
+
+| OS | Status |
+|---|---|
+| Linux | works out of the box (verified) |
+| macOS | works — the hook falls back from `sha1sum` to `shasum -a 1` (stock macOS has no `sha1sum`; both produce the same hash) |
+| Windows | hook runs via Git for Windows' bundled `sh` (present for any git user); run the installer (`npx`/`curl`/`./install.sh`) from Git Bash or WSL, not from cmd/PowerShell |
+
 ## Compatibility
 
 - **husky / repo-local `core.hooksPath`**: repo config wins over global — in such repos this hook is simply not invoked, nothing breaks.
