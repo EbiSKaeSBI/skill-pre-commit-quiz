@@ -45,7 +45,7 @@ The script installs the hook and delivers the quiz to every agent found on the m
 | Claude Code | symlink at `~/.claude/skills/pre-commit-quiz/` (if installed) |
 | opencode, Gemini CLI, Codex | pointer in the global rules file (`AGENTS.md` / `GEMINI.md`) |
 
-Unlike a purely manual skill (e.g. `grill-me`), this one is model-invoked: agents fire it on their own before any commit; you can also call it by name (`pre-commit-quiz`) in any chat where it is installed.
+Invoked manually: type `/skill:pre-commit-quiz` (omp) or `pre-commit-quiz` in the chat, then ask the agent to commit — it runs the interview and writes the marker. Note the hook alone still blocks every commit: without the interview (or a trivial-skip marker) a commit goes through only via the manual marker command or `--no-verify`.
 
 Idempotent: re-running does not duplicate pointers. The hook is shared and agent-agnostic — the gate lives in git itself, so blocking works even for agents without the skill and for commits in a plain terminal.
 

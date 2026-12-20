@@ -1,6 +1,7 @@
 ---
 name: pre-commit-quiz
-description: Interviews the developer about their staged changes before git commit; the commit is blocked by a .git/quiz-ok marker until the interview is done. Trigger before any commit, when the user asks to commit or an agent is about to commit.
+description: Interview the developer about their staged changes before git commit. Runs only when invoked explicitly (/skill:pre-commit-quiz).
+disable-model-invocation: true
 ---
 
 Interview the developer about their own changes before a commit. Gate: the global pre-commit hook (`~/.config/git/hooks/pre-commit`) blocks `git commit` until the `.git/quiz-ok` marker matches the hash of the current diff. Order is always: interview → marker → `git commit`.
