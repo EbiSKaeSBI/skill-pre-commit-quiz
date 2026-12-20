@@ -20,21 +20,31 @@
 
 Любое изменение staged-диффа или untracked-списка делает маркер недействительным — хук снова заблокирует до нового допроса.
 
-## Установка
+## Установка — все агенты сразу
 
 ```sh
 git clone https://github.com/EbiSKaeSBI/skill-pre-commit-quiz.git
-cd skill-pre-commit-quiz
+cd skill-pre-commit-quiz && ./install.sh
+```
 
-# 1. Хук (глобально, на все репо)
+Скрипт ставит хук и раздаёт допрос всем найденным на машине агентам:
+
+| Агент | Механизм |
+|---|---|
+| omp | скилл в `~/.agents/skills/pre-commit-quiz/` |
+| Claude Code | симлинк в `~/.claude/skills/pre-commit-quiz/` (если установлен) |
+| opencode, Gemini CLI, Codex | указатель в глобальный файл правил (`AGENTS.md` / `GEMINI.md`) |
+
+Идемпотентно: повторный запуск не дублирует указатели. Хук общий и агент-агностичный — gate живёт в самом git, поэтому блокировка работает даже для агентов без скилла и для коммитов в чистом терминале.
+
+## Установка вручную
+
+```sh
 mkdir -p ~/.config/git/hooks
 cp hooks/pre-commit ~/.config/git/hooks/pre-commit
 chmod +x ~/.config/git/hooks/pre-commit
 git config --global core.hooksPath ~/.config/git/hooks
-
-# 2. Скилл
-# omp:     cp SKILL.md ~/.agents/skills/pre-commit-quiz/SKILL.md
-# Claude:  cp SKILL.md ~/.claude/skills/pre-commit-quiz/SKILL.md
+cp SKILL.md ~/.agents/skills/pre-commit-quiz/SKILL.md   # omp; Claude: ~/.claude/skills/
 ```
 
 ## Коммит мимо агента (в чистом терминале)
@@ -55,4 +65,4 @@ git config --global core.hooksPath ~/.config/git/hooks
 
 ## Проверено
 
-Блокировка без маркера · проход с маркером · повторная блокировка при изменении staged · блокировка при появлении untracked · цепочка до репо-локального хука.
+Блокировка без маркера · проход с маркером · повторная блокировка при изменении staged · блокировка при появлении untracked · цепочка до репо-локального хука · идемпотентность установщика.
