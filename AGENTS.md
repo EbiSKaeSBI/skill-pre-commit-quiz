@@ -8,12 +8,13 @@ Authoritative full protocol (Russian, models read it fine): [`SKILL.md`](SKILL.m
 
 Before **any** `git commit` you are about to execute — requested by the user or initiated by you.
 
-## When to skip without questions
+## Quiz depth
 
-- Trivial diff: documentation, comments, formatting, `.gitignore` only.
-- The user explicitly says "без допроса" / "сразу коммить" (skip the quiz, commit right away).
+- **Trivial** (documentation, comments, formatting, `.gitignore` only) — no questions.
+- **Small** (≤2 files, ≤20 changed lines, no migrations, schemas, public API, or build config) — short quiz: diff summary → **one** question on the riskiest spot (with the code quote) → wrap-up with risks.
+- **Everything else** — full quiz per the protocol below.
 
-Never shorten the question list on your own or postpone questions "until later".
+The user explicitly saying "без допроса" / "сразу коммить" skips any variant. Write the marker in every case (see below). Never shorten the question list beyond this gradation or postpone questions "until later".
 
 ## Quiz protocol
 
