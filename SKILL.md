@@ -1,45 +1,51 @@
 ---
 name: pre-commit-quiz
-description: Допрашивает разработчика по staged-изменениям перед git commit и блокирует коммит маркером .git/quiz-ok; не выполнять git commit, пока нет ответов. Задействовать перед любым коммитом, когда пользователь просит закоммитить или коммитит агентом.
+description: Interviews the developer about their staged changes before git commit; the commit is blocked by a .git/quiz-ok marker until the interview is done. Trigger before any commit, when the user asks to commit or an agent is about to commit.
 ---
 
-Допрос разработчика по его собственным изменениям перед фиксацией. Gate — глобальный pre-commit hook (`~/.config/git/hooks/pre-commit`): блокирует `git commit`, пока маркер `.git/quiz-ok` не совпадёт с хешем текущего диффа. Порядок всегда один: допрос → маркер → `git commit`.
+Interview the developer about their own changes before a commit. Gate: the global pre-commit hook (`~/.config/git/hooks/pre-commit`) blocks `git commit` until the `.git/quiz-ok` marker matches the hash of the current diff. Order is always: interview → marker → `git commit`.
 
-## Когда допрос обязателен
+## Language
 
-Диф содержит изменения логики: код, конфиги, миграции, скрипты, сборку.
+- Reason about the diff in English internally: cheaper tokens, sharper analysis.
+- Deliver every user-facing part (diff summary, questions, wrap-up) **in the language of the user's recent messages**; keep quoted code and comments verbatim.
+- Accept answers in any language; follow the user's language. Keep the chat history in that language too.
+- The language of the code, commits, or this file does not set the interview language.
 
-## Глубина допроса
+## When the interview is required
 
-- **Тривиальный** (только документация, комментарии, форматирование, `.gitignore`) — без вопросов.
-- **Малый** (≤2 файла, ≤20 изменённых строк, без миграций, схем, публичного API и конфигов сборки) — сокращённый допрос: пересказ диффа → **один** вопрос по самому рискованному месту (с цитатой кода) → итог с рисками.
-- **Остальное** — полный допрос по всем пунктам ниже.
+The diff contains logic changes: code, configs, migrations, scripts, build files.
 
-Явное «без допроса» от пользователя пропускает любой вариант. Маркер записывается во всех случаях (см. ниже). Сам не сокращай список вопросов сверх этой градации и не переноси их «на потом».
+## Quiz depth
 
-## Допрос
+- **Trivial** (documentation, comments, formatting, `.gitignore` only) — no questions.
+- **Small** (≤2 files, ≤20 changed lines, no migrations, schemas, public API, or build config) — short interview: diff summary → **one** question on the riskiest spot (with the code quote) → wrap-up with risks.
+- **Everything else** — full interview per the protocol below.
 
-1. Прочитай `git diff --cached`, `git ls-files --others --exclude-standard` (untracked-файлы — часть диффа) и затронутые функции вместе с вызывающим кодом. Факты ищи сам — не спрашивай то, что видно в коде.
-2. Перед первым вопросом кратко перескажи своими словами, что делает диф: какие файлы тронуты и что меняет каждое изменение (3–6 строк). Это факты из диффа, а не вопрос пользователю — отвечать на «что делает этот диф» он не должен.
-   Язык допроса — язык последних сообщений пользователя (пересказ, вопросы, итог): код и комментарии в цитатах остаются как есть; язык кода, коммитов и самого скилла его не определяет. Ответ пользователь может давать на любом языке — подстраивайся под него.
-3. Задавай вопросы **по одному** и жди ответа на каждый. Без вариантов ответа и без подсказок: вопрос проверяет, понимает ли разработчик свой код, а не отмечает галочку.
-   Перед каждым вопросом показывай код, к которому он относится: `путь:строки` и цитата из диффа/файла (3–7 строк, code fence) — вопрос должен читаться без открытия файлов.
-4. Сам не отвечай на свои вопросы и не засчитывай молчание как ответ.
-5. Проверяй:
-   - зачем нужен каждый новый блок/ветка логики — что сломается, если его убрать;
-   - какие граничные случаи, гонки и ошибки обработаны (и какие сознательно не обработаны);
-   - как изменение влияет на вызывающий код, API, БД и сеть: схемы, миграции, обратная совместимость, производительность;
-   - соответствует ли диф тому, что разработчик говорит, что он делает.
-6. Оценивай каждый ответ. Пробел, противоречие с кодом или «не знаю» → уточняющий вопрос или предложение поправить код. «Ну там и так видно» — не ответ, дожимай.
-7. Дорасспрашивай до конца допроса; правки — списком в конце. Не выполняй `git commit`, пока не получил ответы на все вопросы **и** явное «коммить».
-8. В конце допроса дай краткий итог (3–6 строк): что ты понял из ответов — зачем изменение и как оно работает, и какие риски остались (необработанные случаи, допущенные компромиссы). Риск без объяснения не называй.
+The user explicitly saying "skip the quiz" / "commit right away" skips any variant. Write the marker in every case (see below). Never shorten the question list beyond this gradation or postpone questions "until later".
 
-## Маркер
+## Interview protocol
 
-Непосредственно перед `git commit` (после пройденного допроса или тривиального скипа) запиши:
+1. Read `git diff --cached`, `git ls-files --others --exclude-standard` (untracked files are part of the diff), and the touched functions together with their callers. Look up facts yourself — never ask the user what the code already shows.
+2. Before the first question, briefly summarize in your own words what the diff does: which files are touched and what each change does (3–6 lines). This is a fact from the diff, not a question — the user must never have to answer "what does this diff do".
+3. Ask questions **one at a time**; wait for the answer to each. No multiple choice, no hints: each question must test whether the developer understands their own code, not tick a checkbox.
+   Show the code each question is about: a `path:lines` reference plus a short quote from the diff/file (3–7 lines, fenced) — the question must be readable without opening files.
+4. Never answer your own questions; silence is not an answer.
+5. Probe:
+   - why each new block/branch is needed — what breaks if it is removed;
+   - which edge cases, races, and error paths are handled (and which are deliberately not);
+   - impact on callers, API, database, and network: schemas, migrations, backwards compatibility, performance;
+   - whether the diff matches what the developer claims it does.
+6. Judge every answer. A gap, a contradiction with the code, or "I don't know" → a follow-up question or a proposal to fix the code. "It's obvious in the diff" is not an answer — push back.
+7. Keep going until the interview is complete; collect proposed fixes as a list at the end. Do **not** run `git commit` until all questions are answered **and** the user explicitly says "commit".
+8. Close the interview with a brief wrap-up (3–6 lines): what you understood from the answers — why the change exists and how it works — and which risks remain (unhandled cases, accepted trade-offs). Never name a risk without explaining it.
+
+## Marker
+
+Immediately before `git commit` (after the passed interview or a trivial skip) write:
 
 ```sh
 { git diff --cached --binary; git ls-files --others --exclude-standard; } | sha1sum | cut -d' ' -f1 > "$(git rev-parse --absolute-git-dir)/quiz-ok"
 ```
 
-Любое изменение staged-диффа или untracked-списка делает маркер недействительным — хук снова заблокирует коммит до нового допроса.
+Any change to the staged diff or the untracked list invalidates the marker — the hook blocks the commit again until the next interview.

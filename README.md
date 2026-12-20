@@ -8,7 +8,7 @@ Two parts:
 
 | Part | What it does |
 |---|---|
-| [SKILL.md](SKILL.md) | Skill for the agent (omp / Claude Code): before a commit it reads the diff and asks questions one at a time — why each new block exists, which races are handled, how it affects the DB/API/callers. The commit happens only after an explicit "commit". (Body is in Russian; models read it fine — the quiz itself is held in the user's language.) |
+| [SKILL.md](SKILL.md) | Skill for the agent (omp / Claude Code): before a commit it reads the diff and asks questions one at a time — why each new block exists, which races are handled, how it affects the DB/API/callers. The commit happens only after an explicit "commit". Internal reasoning runs in English (fewer tokens); user-facing parts — summary, questions, wrap-up — are delivered in the user's language. |
 | [hooks/pre-commit](hooks/pre-commit) | Global git hook: blocks any `git commit` (terminal, any agent) until a marker matches the hash of the current diff. A skill without the hook relies on the agent's honesty; the hook makes the gate mandatory. |
 | [AGENTS.md](AGENTS.md) | English instructions for models/agents visiting this repo. |
 
