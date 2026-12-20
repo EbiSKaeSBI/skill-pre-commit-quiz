@@ -1,7 +1,14 @@
 #!/bin/sh
 # Установка pre-commit-quiz: глобальный git-хук + скилл каждому найденному агенту.
 set -e
-cd "$(dirname "$0")"
+cd "$(dirname "$0")" 2>/dev/null || cd "$HOME"
+
+# curl|sh: при пайпе файлов репо нет — клонируем в кэш.
+if [ ! -f hooks/pre-commit ]; then
+	dest="$HOME/.cache/skill-pre-commit-quiz"
+	git clone --depth 1 https://github.com/EbiSKaeSBI/skill-pre-commit-quiz.git "$dest" 2>/dev/null || git -C "$dest" pull -q
+	cd "$dest"
+fi
 
 # 1. Git-хук — агент-агностичен: gate работает в терминале и для любого агента.
 mkdir -p ~/.config/git/hooks

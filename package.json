@@ -1,0 +1,18 @@
+{
+	"name": "skill-pre-commit-quiz",
+	"version": "1.0.0",
+	"description": "Допрашивает разработчика по staged-изменениям перед git commit и жёстко блокирует коммит маркером .git/quiz-ok",
+	"bin": {
+		"skill-pre-commit-quiz": "./install.sh"
+	},
+	"files": [
+		"SKILL.md",
+		"hooks/pre-commit",
+		"install.sh"
+	],
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/EbiSKaeSBI/skill-pre-commit-quiz.git"
+	},
+	"license": "MIT"
+}

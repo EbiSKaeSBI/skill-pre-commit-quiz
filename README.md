@@ -23,6 +23,13 @@
 ## Установка — все агенты сразу
 
 ```sh
+# npx, без публикации в реестр — прямо из GitHub:
+npx --yes github:EbiSKaeSBI/skill-pre-commit-quiz
+
+# или curl | sh:
+curl -fsSL https://raw.githubusercontent.com/EbiSKaeSBI/skill-pre-commit-quiz/main/install.sh | sh
+
+# или по-старинке:
 git clone https://github.com/EbiSKaeSBI/skill-pre-commit-quiz.git
 cd skill-pre-commit-quiz && ./install.sh
 ```
