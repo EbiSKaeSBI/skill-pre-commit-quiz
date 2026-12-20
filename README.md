@@ -1,50 +1,53 @@
 # pre-commit-quiz
 
-Допрашивает разработчика по его собственным изменениям перед `git commit` — и **жёстко** блокирует коммит, пока допрос не пройден.
+Quizzes the developer about their own changes before `git commit` — and **hard-blocks** the commit until the quiz is passed.
 
-Две части:
+[Документация на русском](README.ru.md)
 
-| Часть | Что делает |
+Two parts:
+
+| Part | What it does |
 |---|---|
-| [SKILL.md](SKILL.md) | Скилл для агента (omp / Claude Code): перед коммитом читает диф и задаёт вопросы по одному — зачем новый блок кода, какие гонки обработаны, как влияет на БД/API/вызывающий код. Коммит — только после явного «коммить». |
-| [hooks/pre-commit](hooks/pre-commit) | Глобальный git-хук: блокирует любой `git commit` (терминал, любой агент), пока маркер не совпадёт с хешем текущего диффа. Скилл без хука — «на честном слове»; хук делает gate обязательным. |
+| [SKILL.md](SKILL.md) | Skill for the agent (omp / Claude Code): before a commit it reads the diff and asks questions one at a time — why each new block exists, which races are handled, how it affects the DB/API/callers. The commit happens only after an explicit "commit". (Body is in Russian; models read it fine — the quiz itself is held in the user's language.) |
+| [hooks/pre-commit](hooks/pre-commit) | Global git hook: blocks any `git commit` (terminal, any agent) until a marker matches the hash of the current diff. A skill without the hook relies on the agent's honesty; the hook makes the gate mandatory. |
+| [AGENTS.md](AGENTS.md) | English instructions for models/agents visiting this repo. |
 
-## Как это работает
+## How it works
 
-1. Агент проводит допрос по staged-диффу (+ untracked-файлы).
-2. После пройденного допроса (или тривиального диффа — docs/комментарии/форматирование) агент пишет маркер:
+1. The agent quizzes the developer on the staged diff (+ untracked files).
+2. After the quiz is passed (or for a trivial diff — docs/comments/formatting) the agent writes a marker:
    ```sh
    { git diff --cached --binary; git ls-files --others --exclude-standard; } | sha1sum | cut -d' ' -f1 > "$(git rev-parse --absolute-git-dir)/quiz-ok"
    ```
-3. Хук при каждом `git commit` пересчитывает тот же хеш. Совпало → коммит (и дальше по цепочке репо-локальный `pre-commit`, если есть). Не совпало → блок с подсказкой.
+3. On every `git commit` the hook recomputes the same hash. Match → the commit goes through (then chained to the repo-local `pre-commit` if present). No match → blocked, with instructions.
 
-Любое изменение staged-диффа или untracked-списка делает маркер недействительным — хук снова заблокирует до нового допроса.
+Any change to the staged diff or the untracked list invalidates the marker — the hook blocks again until the next quiz.
 
-## Установка — все агенты сразу
+## Install — all agents at once
 
 ```sh
-# npx, без публикации в реестр — прямо из GitHub:
+# npx, no registry needed — straight from GitHub:
 npx --yes github:EbiSKaeSBI/skill-pre-commit-quiz
 
-# или curl | sh:
+# or curl | sh:
 curl -fsSL https://raw.githubusercontent.com/EbiSKaeSBI/skill-pre-commit-quiz/main/install.sh | sh
 
-# или по-старинке:
+# or the classic way:
 git clone https://github.com/EbiSKaeSBI/skill-pre-commit-quiz.git
 cd skill-pre-commit-quiz && ./install.sh
 ```
 
-Скрипт ставит хук и раздаёт допрос всем найденным на машине агентам:
+The script installs the hook and delivers the quiz to every agent found on the machine:
 
-| Агент | Механизм |
+| Agent | Mechanism |
 |---|---|
-| omp | скилл в `~/.agents/skills/pre-commit-quiz/` |
-| Claude Code | симлинк в `~/.claude/skills/pre-commit-quiz/` (если установлен) |
-| opencode, Gemini CLI, Codex | указатель в глобальный файл правил (`AGENTS.md` / `GEMINI.md`) |
+| omp | skill at `~/.agents/skills/pre-commit-quiz/` |
+| Claude Code | symlink at `~/.claude/skills/pre-commit-quiz/` (if installed) |
+| opencode, Gemini CLI, Codex | pointer in the global rules file (`AGENTS.md` / `GEMINI.md`) |
 
-Идемпотентно: повторный запуск не дублирует указатели. Хук общий и агент-агностичный — gate живёт в самом git, поэтому блокировка работает даже для агентов без скилла и для коммитов в чистом терминале.
+Idempotent: re-running does not duplicate pointers. The hook is shared and agent-agnostic — the gate lives in git itself, so blocking works even for agents without the skill and for commits in a plain terminal.
 
-## Установка вручную
+## Manual install
 
 ```sh
 mkdir -p ~/.config/git/hooks
@@ -54,22 +57,22 @@ git config --global core.hooksPath ~/.config/git/hooks
 cp SKILL.md ~/.agents/skills/pre-commit-quiz/SKILL.md   # omp; Claude: ~/.claude/skills/
 ```
 
-## Коммит мимо агента (в чистом терминале)
+## Committing without an agent (plain terminal)
 
-Допрос физически не проводился, поэтому хук заблокирует. Обход — записать маркер под текущий дифф вручную (команда печатается в сообщении хука):
+No quiz physically happened, so the hook blocks. Escape hatch — write the marker for the current diff manually (the hook prints this command):
 
 ```sh
 { git diff --cached --binary; git ls-files --others --exclude-standard; } | sha1sum | cut -d' ' -f1 > "$(git rev-parse --absolute-git-dir)/quiz-ok"
 ```
 
-Аварийный выход, как в любом git-хоке: `git commit --no-verify`.
+Emergency bypass, as with any git hook: `git commit --no-verify`.
 
-## Совместимость
+## Compatibility
 
-- **husky / локальный `core.hooksPath`**: репо-конфиг сильнее глобального — в таких репо этот хук просто не вызывается, ничего не ломается.
-- **репо-локальный `pre-commit` в `.git/hooks`**: глобальный хук делает его `exec` после проверки маркера, код выхода сохраняется.
-- Работает с любым агентом и в чистом терминале: gate живёт в самом git.
+- **husky / repo-local `core.hooksPath`**: repo config wins over global — in such repos this hook is simply not invoked, nothing breaks.
+- **repo-local `pre-commit` in `.git/hooks`**: the global hook `exec`s it after the marker check, exit code preserved.
+- Works with any agent and in a plain terminal: the gate lives in git itself.
 
-## Проверено
+## Verified
 
-Блокировка без маркера · проход с маркером · повторная блокировка при изменении staged · блокировка при появлении untracked · цепочка до репо-локального хука · идемпотентность установщика.
+Blocked without marker · passes with marker · blocked again after staged change · blocked when untracked appears · chain to repo-local hook · installer idempotency · npx install from GitHub · curl-piped install.
