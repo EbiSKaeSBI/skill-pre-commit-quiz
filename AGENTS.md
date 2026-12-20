@@ -19,6 +19,7 @@ Never shorten the question list on your own or postpone questions "until later".
 
 1. Read `git diff --cached`, `git ls-files --others --exclude-standard` (untracked files are part of the diff), and the touched functions together with their callers. Look up facts yourself — never ask the user what the code already shows.
 2. Ask questions **one at a time**; wait for the answer to each. No multiple choice, no hints: each question must test whether the developer understands their own code, not tick a checkbox.
+   Show the code each question is about: a `path:lines` reference plus a short quote from the diff/file (3–7 lines, fenced) — the question must be readable without opening files.
 3. Never answer your own questions; silence is not an answer.
 4. Probe:
    - why each new block/branch is needed — what breaks if it is removed;
