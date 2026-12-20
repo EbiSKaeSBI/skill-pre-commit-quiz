@@ -20,6 +20,7 @@ The user explicitly saying "без допроса" / "сразу коммить"
 
 1. Read `git diff --cached`, `git ls-files --others --exclude-standard` (untracked files are part of the diff), and the touched functions together with their callers. Look up facts yourself — never ask the user what the code already shows.
 2. Before the first question, briefly summarize in your own words what the diff does: which files are touched and what each change does (3–6 lines). This is a fact from the diff, not a question — the user must never have to answer "what does this diff do".
+   Hold the quiz (summary, questions, wrap-up) in the language of the user's recent messages — not the language of the code, commits, or this file. Keep quoted code and comments verbatim. The user may answer in any language; follow theirs.
 3. Ask questions **one at a time**; wait for the answer to each. No multiple choice, no hints: each question must test whether the developer understands their own code, not tick a checkbox.
    Show the code each question is about: a `path:lines` reference plus a short quote from the diff/file (3–7 lines, fenced) — the question must be readable without opening files.
 4. Never answer your own questions; silence is not an answer.
