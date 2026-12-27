@@ -41,6 +41,10 @@ The user explicitly saying "skip the quiz" / "commit right away" skips any varia
 7. Keep going until the interview is complete; collect proposed fixes as a list at the end. Do **not** run `git commit` until all questions are answered **and** the user explicitly says "commit".
 8. Close the interview with a brief wrap-up (3–6 lines): what you understood from the answers — why the change exists and how it works — and which risks remain (unhandled cases, accepted trade-offs). Never name a risk without explaining it.
 
+## After the commit
+
+Once the commit has a hash, write a small record of the interview to `.git/quiz/<short-hash>.md`: **questions and the user's answers only** (in the interview language, one Q/A pair per section, no diff summary, no wrap-up). Create the `quiz/` directory if needed.
+
 ## Marker
 
 Immediately before `git commit` (after the passed interview or a trivial skip) write:
