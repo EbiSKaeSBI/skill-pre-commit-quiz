@@ -24,6 +24,7 @@ The user explicitly saying "без допроса" / "сразу коммить"
    Hold the quiz (summary, questions, wrap-up) in the language of the user's recent messages — not the language of the code, commits, or this file. Keep quoted code and comments verbatim. The user may answer in any language; follow theirs.
 3. Ask questions **one at a time**; wait for the answer to each. No multiple choice, no hints: each question must test whether the developer understands their own code, not tick a checkbox.
    Show the code each question is about: a `path:lines` reference plus a short quote from the diff/file (3–7 lines, fenced) — the question must be readable without opening files.
+   Each question gets **up to 3 attempts**, each one clearer: 1st — as is; 2nd — the same mechanic rephrased in plainer words, tied to a lesson from `lessons.md` if one matches; 3rd — the code spot is explained outright and the answerer only has to apply that explanation to their case.
 4. Never answer your own questions; silence is not an answer.
 5. Probe:
    - why each new block/branch is needed — what breaks if it is removed;
@@ -32,6 +33,7 @@ The user explicitly saying "без допроса" / "сразу коммить"
    - whether the diff matches what the developer claims it does.
 6. Judge every answer. A gap, a contradiction with the code, or "I don't know" → a follow-up question or a proposal to fix the code. "It's obvious in the diff" is not an answer — push back.
    On a failed answer, note the gap and move on — explanations come as a list at the end (step 9).
+   After the 3rd failed attempt, **defer**: mark the question as `open — revisit` in `.git/quiz/lessons.md`, continue the interview without it. The next interview starts with open items — repetition until the gap is closed.
 7. Keep going until the quiz is complete; collect proposed fixes as a list at the end. Do **not** run `git commit` until all questions are answered **and** the user explicitly says "коммить" (commit).
 8. Close the quiz with a brief wrap-up (3–6 lines): what you understood from the answers — why the change exists and how it works — and which risks remain (unhandled cases, accepted trade-offs). Never name a risk without explaining it.
 9. **Teach the failed points.** For every failed answer, a short lesson (2–4 lines) with the code quote: how this actually works, why the obvious reading is wrong, what to check next time. Explain the mechanism, not the opinion — no lecturing, no shaming; the goal is fewer gaps in the next interview.
